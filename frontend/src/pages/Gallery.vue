@@ -1,12 +1,12 @@
 <template>
-  <section v-if="exhibition && exhibition.status === ExhibitionStatus.Published" class="gallery-page">
+  <section v-if="viewState.mode === 'ready'" class="gallery-page">
     <div class="page-head">
       <div>
-        <h1>{{ exhibition.title }}</h1>
-        <p>{{ exhibition.intro }}</p>
+        <h1>{{ viewState.exhibition.title }}</h1>
+        <p>{{ viewState.exhibition.intro }}</p>
       </div>
       <div class="gallery-actions">
-        <n-tag :bordered="false">{{ exhibition.curator }}</n-tag>
+        <n-tag :bordered="false">{{ viewState.exhibition.curator }}</n-tag>
         <n-button secondary @click="toggleTour">{{ isTouring ? '暂停导览' : '自动导览' }}</n-button>
       </div>
     </div>
@@ -34,11 +34,12 @@
       />
     </SceneCanvas>
   </section>
-  <n-result v-else-if="exhibition && exhibition.status === ExhibitionStatus.Draft" status="warning" title="展览未发布" description="该展览尚为草稿，请先在展览管理中发布后再查看。">
+  <n-result v-else-if="viewState.mode === 'draft'" status="warning" title="展览未发布" :description="viewState.description">
     <template #footer>
       <RouterLink to="/manage/exhibitions">前往展览管理</RouterLink>
     </template>
   </n-result>
+  <n-result v-else-if="viewState.mode === 'empty'" status="warning" title="暂无已发布展览" :description="viewState.description" />
   <n-result v-else status="404" title="展览不存在" description="请先在展览管理中创建或发布展览。" />
 </template>
 
@@ -54,7 +55,7 @@ import { useArtifactStore } from '@/stores/artifact';
 import { useExhibitionStore } from '@/stores/exhibition';
 import { useTourStore } from '@/stores/tour';
 import { ExhibitionStatus } from '@/types';
-import type { Artifact, Tour } from '@/types';
+import type { Artifact, Exhibition, Tour } from '@/types';
 import { createGalleryHall, loadArtifactObject } from '@/utils/model-loader';
 import { disposeObject3D } from '@/utils/renderer';
 import { createTourPlayer, type TourPlayerControls } from '@/utils/tour-player';
@@ -76,11 +77,51 @@ const three = useThreeScene(containerRef, { cameraPosition: [5.5, 3.4, 8.2] });
 let sceneRoot: THREE.Group | null = null;
 let player: TourPlayerControls | null = null;
 
-const exhibition = computed(() => {
-  const id = String(route.params.id ?? '');
-  const byId = exhibitionStore.getById(id);
-  if (byId) return byId;
-  return exhibitionStore.published[0] ?? exhibitionStore.exhibitions[0];
+const requestedId = computed(() => {
+  const raw = route.params.id;
+  return typeof raw === 'string' && raw.length > 0 ? raw : undefined;
+});
+
+const requestedExhibition = computed(() => {
+  return requestedId.value ? exhibitionStore.getById(requestedId.value) : undefined;
+});
+
+const exhibition = computed<Exhibition | undefined>(() => {
+  if (requestedExhibition.value?.status === ExhibitionStatus.Published) {
+    return requestedExhibition.value;
+  }
+  if (requestedId.value === undefined) {
+    return exhibitionStore.published[0];
+  }
+  return undefined;
+});
+
+type GalleryViewState =
+  | { mode: 'ready'; exhibition: Exhibition }
+  | { mode: 'draft'; description: string }
+  | { mode: 'empty'; description: string }
+  | { mode: 'not-found' };
+
+const viewState = computed<GalleryViewState>(() => {
+  if (requestedExhibition.value?.status === ExhibitionStatus.Draft) {
+    return {
+      mode: 'draft',
+      description: '该展览尚为草稿，请先在展览管理中发布后再查看。'
+    };
+  }
+  if (exhibition.value?.status === ExhibitionStatus.Published) {
+    return { mode: 'ready', exhibition: exhibition.value };
+  }
+  if (exhibitionStore.exhibitions.length === 0) {
+    return { mode: 'not-found' };
+  }
+  if (exhibitionStore.published.length === 0) {
+    return {
+      mode: 'empty',
+      description: '当前没有已发布的展览，请先在展览管理中选择一个展览并发布。'
+    };
+  }
+  return { mode: 'not-found' };
 });
 
 const artifacts = computed<Artifact[]>(() => {

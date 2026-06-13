@@ -42,8 +42,8 @@ const tourStore = useTourStore();
 const ready = ref(false);
 
 const galleryPath = computed(() => {
-  const first = exhibitionStore.published[0] ?? exhibitionStore.exhibitions[0];
-  return `/exhibitions/${first?.id ?? 'exhibition-heritage-hall'}`;
+  const firstPublished = exhibitionStore.published[0];
+  return firstPublished ? `/exhibitions/${firstPublished.id}` : '/';
 });
 const tourPath = computed(() => `/manage/tours/${tourStore.tours[0]?.id ?? 'tour-default-route'}`);
 

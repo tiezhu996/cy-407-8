@@ -4,18 +4,14 @@ import ArtifactDetail from '@/pages/ArtifactDetail.vue';
 import ExhibitionManage from '@/pages/ExhibitionManage.vue';
 import TourEditor from '@/pages/TourEditor.vue';
 import ArtifactManage from '@/pages/ArtifactManage.vue';
-import { useExhibitionStore } from '@/stores/exhibition';
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
       path: '/',
-      redirect: () => {
-        const exhibitionStore = useExhibitionStore();
-        const first = exhibitionStore.published[0] ?? exhibitionStore.exhibitions[0];
-        return `/exhibitions/${first?.id ?? 'exhibition-heritage-hall'}`;
-      }
+      name: 'gallery-root',
+      component: Gallery
     },
     {
       path: '/exhibitions/:id',
