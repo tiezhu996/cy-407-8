@@ -36,7 +36,7 @@ const iconMap = {
 function pinStyle(annotation: Annotation) {
   return {
     left: `${50 + annotation.position.x * 28}%`,
-    top: `${50 + annotation.position.y * 30}%`
+    top: `${50 - annotation.position.y * 30}%`
   };
 }
 </script>

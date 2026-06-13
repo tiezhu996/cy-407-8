@@ -69,7 +69,7 @@ export const useExhibitionStore = defineStore('exhibition', {
       await this.updateExhibition(id, { artifactIds });
     },
     async publishExhibition(id: string) {
-      await this.updateExhibition(id, { status: ExhibitionStatus.Draft });
+      await this.updateExhibition(id, { status: ExhibitionStatus.Published });
     },
     async unpublishExhibition(id: string) {
       await this.updateExhibition(id, { status: ExhibitionStatus.Draft });
