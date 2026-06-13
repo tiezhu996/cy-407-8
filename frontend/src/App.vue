@@ -41,7 +41,10 @@ const annotationStore = useAnnotationStore();
 const tourStore = useTourStore();
 const ready = ref(false);
 
-const galleryPath = computed(() => `/exhibitions/${exhibitionStore.exhibitions[0]?.id ?? 'exhibition-heritage-hall'}`);
+const galleryPath = computed(() => {
+  const first = exhibitionStore.published[0] ?? exhibitionStore.exhibitions[0];
+  return `/exhibitions/${first?.id ?? 'exhibition-heritage-hall'}`;
+});
 const tourPath = computed(() => `/manage/tours/${tourStore.tours[0]?.id ?? 'tour-default-route'}`);
 
 const themeOverrides: GlobalThemeOverrides = {

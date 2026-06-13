@@ -16,5 +16,9 @@ export default defineConfig({
   preview: {
     port: 28313,
     strictPort: true
+  },
+  test: {
+    environment: 'happy-dom',
+    globals: true
   }
 });

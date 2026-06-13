@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@vueuse/core": "^10.11.1",
@@ -20,8 +22,11 @@
   "devDependencies": {
     "@types/three": "^0.172.0",
     "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.11",
+    "happy-dom": "^20.10.3",
     "typescript": "^5.7.2",
     "vite": "^6.0.7",
+    "vitest": "^4.1.8",
     "vue-tsc": "^2.2.0"
   }
 }

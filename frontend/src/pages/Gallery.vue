@@ -1,5 +1,5 @@
 <template>
-  <section v-if="exhibition" class="gallery-page">
+  <section v-if="exhibition && exhibition.status === ExhibitionStatus.Published" class="gallery-page">
     <div class="page-head">
       <div>
         <h1>{{ exhibition.title }}</h1>
@@ -34,12 +34,17 @@
       />
     </SceneCanvas>
   </section>
+  <n-result v-else-if="exhibition && exhibition.status === ExhibitionStatus.Draft" status="warning" title="展览未发布" description="该展览尚为草稿，请先在展览管理中发布后再查看。">
+    <template #footer>
+      <RouterLink to="/manage/exhibitions">前往展览管理</RouterLink>
+    </template>
+  </n-result>
   <n-result v-else status="404" title="展览不存在" description="请先在展览管理中创建或发布展览。" />
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, RouterLink } from 'vue-router';
 import * as THREE from 'three';
 import SceneCanvas from '@/components/common/SceneCanvas.vue';
 import ArtifactPanel from '@/components/viewer/ArtifactPanel.vue';
@@ -48,6 +53,7 @@ import { useAnnotationStore } from '@/stores/annotation';
 import { useArtifactStore } from '@/stores/artifact';
 import { useExhibitionStore } from '@/stores/exhibition';
 import { useTourStore } from '@/stores/tour';
+import { ExhibitionStatus } from '@/types';
 import type { Artifact, Tour } from '@/types';
 import { createGalleryHall, loadArtifactObject } from '@/utils/model-loader';
 import { disposeObject3D } from '@/utils/renderer';
@@ -72,7 +78,9 @@ let player: TourPlayerControls | null = null;
 
 const exhibition = computed(() => {
   const id = String(route.params.id ?? '');
-  return exhibitionStore.getById(id) ?? exhibitionStore.exhibitions[0];
+  const byId = exhibitionStore.getById(id);
+  if (byId) return byId;
+  return exhibitionStore.published[0] ?? exhibitionStore.exhibitions[0];
 });
 
 const artifacts = computed<Artifact[]>(() => {
